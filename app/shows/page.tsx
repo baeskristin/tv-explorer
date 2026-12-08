@@ -1,9 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
+import { revalidatePath } from "next/cache";
+import LikeButton from "./likeButton";
+import { watchlist } from "./watchlist-store";
 
 export const instant = false;
 
 type Show = { id: number; name: string; image: { medium: string } | null };
+
+async function addToWatchlist(name: string) {
+  "use server";
+  watchlist.push(name);
+  revalidatePath("/shows");
+}
 
 export default async function ShowsPage() {
   const res = await fetch("https://api.tvmaze.com/shows?page=0");
@@ -12,6 +21,7 @@ export default async function ShowsPage() {
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-8">
       <h1 className="mb-6 text-3xl font-bold">TV Shows</h1>
+      <LikeButton />
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {shows.map((show) => (
           <li
@@ -20,7 +30,7 @@ export default async function ShowsPage() {
           >
             <Link
               href={`/shows/${show.id}`}
-              className="block h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+              className="block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
             >
               <div className="relative aspect-[2/3]">
                 {show.image?.medium ? (
@@ -39,9 +49,16 @@ export default async function ShowsPage() {
               </div>
               <h2 className="p-3 font-semibold">{show.name}</h2>
             </Link>
+            <form
+              action={addToWatchlist.bind(null, show.name)}
+              className="px-3 pb-3"
+            >
+              <button type="submit">＋ Watchlist</button>
+            </form>
           </li>
         ))}
       </ul>
+      <p>Watchlist: {watchlist.join(", ") || "empty"}</p>
     </main>
   );
 }
