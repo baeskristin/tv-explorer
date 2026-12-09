@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import LikeButton from "./likeButton";
+import Search from "./Search";
 import { watchlist } from "./watchlist-store";
 
 export const instant = false;
@@ -14,13 +15,36 @@ async function addToWatchlist(name: string) {
   revalidatePath("/shows");
 }
 
-export default async function ShowsPage() {
-  const res = await fetch("https://api.tvmaze.com/shows?page=0");
-  const shows: Show[] = await res.json();
+export default async function ShowsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string | string[] }>;
+}) {
+  const query = (await searchParams).q;
+  const q = Array.isArray(query) ? query[0] : query;
+
+  let shows: Show[];
+  if (q) {
+    const res = await fetch(
+      `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`,
+    );
+    if (!res.ok) {
+      throw new Error(`Failed to search shows: ${res.status}`);
+    }
+    const data: { show: Show }[] = await res.json();
+    shows = data.map((result) => result.show);
+  } else {
+    const res = await fetch("https://api.tvmaze.com/shows?page=0");
+    if (!res.ok) {
+      throw new Error(`Failed to load shows: ${res.status}`);
+    }
+    shows = ((await res.json()) as Show[]).slice(0, 24);
+  }
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-8">
       <h1 className="mb-6 text-3xl font-bold">TV Shows</h1>
+      <Search />
       <LikeButton />
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {shows.map((show) => (
