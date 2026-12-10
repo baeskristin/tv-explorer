@@ -34,6 +34,7 @@ export default async function ShowsPage({
     const data: { show: Show }[] = await res.json();
     shows = data.map((result) => result.show);
   } else {
+    await new Promise<void>((resolve) => setTimeout(resolve, 2000));
     const res = await fetch("https://api.tvmaze.com/shows?page=0");
     if (!res.ok) {
       throw new Error(`Failed to load shows: ${res.status}`);
@@ -67,7 +68,7 @@ export default async function ShowsPage({
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center bg-neutral-100 text-sm text-neutral-500 dark:bg-neutral-800">
-                    No image available
+                    Kein Bild verfügbar
                   </div>
                 )}
               </div>

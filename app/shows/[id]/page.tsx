@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 export const instant = false;
 
 type Show = {
@@ -18,15 +16,6 @@ export default async function ShowDetail({
 }) {
   const { id } = await params;
   const res = await fetch(`https://api.tvmaze.com/shows/${id}`);
-  if (res.status === 404) {
-    return (
-      <article>
-        <h1>Show not found</h1>
-        <p>We couldn&apos;t find a show with ID {id}.</p>
-        <Link href="/shows">Browse all shows</Link>
-      </article>
-    );
-  }
   if (!res.ok) {
     throw new Error(`Failed to load show ${id}: ${res.status}`);
   }
