@@ -1,9 +1,9 @@
-import { io } from "next/cache";
-import { Suspense } from "react";
-import { watchlist } from "../watchlist-store";
+import { getWatchlist } from "../../watchlist-store";
 
-async function WatchlistContent() {
-  await io();
+export const instant = false;
+
+export default async function WatchlistPage() {
+  const watchlist = await getWatchlist();
   return (
     <ul>
       {watchlist.length ? (
@@ -12,13 +12,5 @@ async function WatchlistContent() {
         <li>empty</li>
       )}
     </ul>
-  );
-}
-
-export default function WatchlistPage() {
-  return (
-    <Suspense fallback={<p>Loading watchlist...</p>}>
-      <WatchlistContent />
-    </Suspense>
   );
 }
