@@ -1,8 +1,8 @@
+import { io } from "next/cache";
 import { getWatchlist } from "../../watchlist-store";
 
-export const instant = false;
-
 export default async function WatchlistPage() {
+  await io();
   const watchlist = await getWatchlist();
   return (
     <ul>
