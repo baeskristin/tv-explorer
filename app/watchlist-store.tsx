@@ -10,3 +10,7 @@ export async function getWatchlist(): Promise<string[]> {
 export async function addToWatchlist(name: string): Promise<void> {
   await sql`INSERT INTO watchlist (name) VALUES (${name})`;
 }
+
+export async function removeFromWatchlist(name: string): Promise<void> {
+  await sql`DELETE FROM watchlist WHERE name = ${name}`;
+}
