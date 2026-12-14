@@ -1,4 +1,4 @@
-import { io } from "next/cache";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { getWatchlist } from "../../watchlist-store";
 
@@ -11,7 +11,7 @@ export default async function WatchlistPage() {
 }
 
 async function WatchlistContent() {
-  await io();
+  await connection();
   const watchlist = await getWatchlist();
   return (
     <ul>
