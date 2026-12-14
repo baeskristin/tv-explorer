@@ -1,7 +1,16 @@
 import { io } from "next/cache";
+import { Suspense } from "react";
 import { getWatchlist } from "../../watchlist-store";
 
 export default async function WatchlistPage() {
+  return (
+    <Suspense fallback={<p>Loading watchlist...</p>}>
+      <WatchlistContent />
+    </Suspense>
+  );
+}
+
+async function WatchlistContent() {
   await io();
   const watchlist = await getWatchlist();
   return (
