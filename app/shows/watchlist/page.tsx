@@ -1,7 +1,9 @@
 import { connection } from "next/server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getWatchlist, removeFromWatchlist } from "../../watchlist-store";
+import { getAuthUser } from "@/lib/auth/server";
 
 export default async function WatchlistPage() {
   return (
@@ -13,14 +15,20 @@ export default async function WatchlistPage() {
 
 async function removeFromWatchlistAction(name: string) {
   "use server";
-  await removeFromWatchlist(name);
+  const user = await getAuthUser();
+  if (!user) redirect("/auth/sign-in");
+  const ownerId = user.id;
+  await removeFromWatchlist(name, ownerId);
   revalidatePath("/shows");
   revalidatePath("/shows/watchlist");
 }
 
 async function WatchlistContent() {
   await connection();
-  const watchlist = await getWatchlist();
+  const user = await getAuthUser();
+  if (!user) redirect("/auth/sign-in");
+  const ownerId = user.id;
+  const watchlist = await getWatchlist(ownerId);
   return (
     <ul>
       {watchlist.length ? (

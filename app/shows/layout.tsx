@@ -1,3 +1,7 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { getAuthUser } from "@/lib/auth/server";
 import NavLink from "./navLink";
 
 export default function ShowsLayout({
@@ -5,6 +9,17 @@ export default function ShowsLayout({
 }: {
   children: React.ReactNode;
 }) {
+  return (
+    <Suspense fallback={<p className="px-4 py-8">Checking your session…</p>}>
+      <AuthenticatedShowsLayout>{children}</AuthenticatedShowsLayout>
+    </Suspense>
+  );
+}
+
+async function AuthenticatedShowsLayout({children}: {children: React.ReactNode}) {
+  await connection();
+  const user = await getAuthUser();
+  if (!user) redirect("/auth/sign-in");
   return (
     <section>
       <nav
