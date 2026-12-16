@@ -84,10 +84,7 @@ export default async function ShowsPage({
               </div>
               <h2 className="p-3 font-semibold">{show.name}</h2>
             </Link>
-            <form
-              action={addToWatchlistAction.bind(null, show.name)}
-              className="px-3 pb-3"
-            >
+            <form action={addToWatchlistAction.bind(null, show.name)} className="px-3 pb-3">
               <button type="submit">＋ Watchlist</button>
             </form>
           </li>
