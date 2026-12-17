@@ -1,0 +1,12 @@
+import { createNeonAuth } from "@neondatabase/auth/next/server";
+
+export const auth = createNeonAuth({
+  baseUrl: process.env.NEON_AUTH_BASE_URL!,
+  cookies: { secret: process.env.NEON_AUTH_COOKIE_SECRET!}
+});
+
+export async function getAuthUser() {
+  const { data: session, error } = await auth.getSession();
+  if (error) throw new Error(error.message);
+  return session?.user ?? null;
+}

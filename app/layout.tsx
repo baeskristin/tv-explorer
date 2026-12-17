@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import RandomButton from "./RandomButton";
+import AuthStatus from "./AuthStatus";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,14 +21,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
-           <header>📺 My TV Explorer <RandomButton /></header>
-           {children}
-        </body>
+    <html className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <header className="flex items-center justify-between gap-4 px-4 py-3">
+          <div className="flex items-center gap-4">
+            <span>📺 My TV Explorer</span>
+            <RandomButton />
+          </div>
+          <AuthStatus />
+        </header>
+        {children}
+      </body>
     </html>
   );
 }

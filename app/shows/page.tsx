@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import LikeButton from "./likeButton";
 import Search from "./Search";
 import { addToWatchlist, getWatchlist } from "../watchlist-store";
+import { getAuthUser } from "@/lib/auth/server";
+import { redirect } from "next/navigation";
 
 export const instant = false;
 
@@ -11,7 +13,10 @@ type Show = { id: number; name: string; image: { medium: string } | null };
 
 async function addToWatchlistAction(name: string) {
   "use server";
-  await addToWatchlist(name);
+  const user = await getAuthUser();
+  if (!user) redirect("/auth/sign-in");
+  const ownerId = user.id;
+  await addToWatchlist(name, ownerId);
   revalidatePath("/shows");
   revalidatePath("/shows/watchlist");
 }
@@ -43,7 +48,9 @@ export default async function ShowsPage({
     shows = ((await res.json()) as Show[]).slice(0, 24);
   }
 
-  const watchlist = await getWatchlist();
+  const user = await getAuthUser();
+  const ownerId = user?.id;
+  const watchlist = ownerId ? await getWatchlist(ownerId) : [];
 
   return (
     <main className="mx-auto w-full max-w-7xl px-4 py-8">
@@ -77,10 +84,7 @@ export default async function ShowsPage({
               </div>
               <h2 className="p-3 font-semibold">{show.name}</h2>
             </Link>
-            <form
-              action={addToWatchlistAction.bind(null, show.name)}
-              className="px-3 pb-3"
-            >
+            <form action={addToWatchlistAction.bind(null, show.name)} className="px-3 pb-3">
               <button type="submit">＋ Watchlist</button>
             </form>
           </li>
