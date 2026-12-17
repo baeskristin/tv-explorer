@@ -26,9 +26,8 @@ async function removeFromWatchlistAction(name: string) {
 async function WatchlistContent() {
   await connection();
   const user = await getAuthUser();
-  if (!user) redirect("/auth/sign-in");
-  const ownerId = user.id;
-  const watchlist = await getWatchlist(ownerId);
+  const ownerId = user?.id;
+  const watchlist = ownerId ? await getWatchlist(ownerId) : [];
   return (
     <ul>
       {watchlist.length ? (
